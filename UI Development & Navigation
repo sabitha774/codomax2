@@ -1,0 +1,415 @@
+Here is the complete **MyTasks** app merged into a single **`index.html`** file (HTML, CSS, and JavaScript):
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyTasks</title>
+  <style>
+    :root {
+      --primary: rgb(78, 70, 180);
+      --danger: rgb(200, 55, 70);
+      --bg: rgb(245, 246, 255);
+      --surface: #ffffff;
+      --text: #000000;
+      --gray: #757575;
+      --dark-gray: #444444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .screen {
+      max-width: 600px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 25px 20px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TEXT & HEADINGS ================= */
+    .app-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .add-title {
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--gray);
+      margin-top: 4px;
+    }
+
+    .summary {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 25px;
+    }
+
+    .section-label {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 20px;
+      margin-bottom: 6px;
+    }
+
+    .list-heading {
+      font-size: 21px;
+      font-weight: 700;
+      margin-top: 20px;
+    }
+
+    /* ================= INPUTS & SELECT ================= */
+    .field-label {
+      display: block;
+      font-size: 16px;
+      margin-top: 18px;
+      margin-bottom: 6px;
+    }
+
+    .input,
+    .textarea,
+    .select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid #c9cbe8;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .input:focus,
+    .textarea:focus,
+    .select:focus {
+      border-color: var(--primary);
+      border-width: 2px;
+      padding: 9px 11px;
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    .error-text {
+      font-size: 13px;
+      color: var(--danger);
+      margin-top: 4px;
+    }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #ffffff;
+      background-color: var(--primary);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-add {
+      margin-top: 18px;
+    }
+
+    .btn-save {
+      margin-top: 18px;
+    }
+
+    .btn-cancel {
+      margin-top: 10px;
+    }
+
+    .btn-delete {
+      background-color: var(--danger);
+      margin-top: 12px;
+    }
+
+    /* ================= TASK LIST & CARDS ================= */
+    .task-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border-radius: 20px;
+      padding: 15px 18px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      word-break: break-word;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--dark-gray);
+      margin-top: 8px;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .empty-message {
+      font-size: 16px;
+      color: var(--gray);
+      text-align: center;
+      padding: 30px 10px;
+    }
+
+    /* ================= TOAST ================= */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      background-color: rgba(50, 50, 50, 0.92);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SCREEN 1: HOME / TASK DASHBOARD ================= -->
+  <section id="home-screen" class="screen">
+    <h1 class="app-title">MyTasks &nbsp;✓</h1>
+    <p class="subtitle">Organize your day, one task at a time!</p>
+
+    <div id="summary-text" class="summary">Total Tasks: 0</div>
+
+    <button type="button" id="add-task-btn" class="btn btn-add">
+      + Add New Task
+    </button>
+
+    <label for="filter-select" class="section-label">Filter by Category</label>
+    <select id="filter-select" class="select">
+      <option value="All">All</option>
+      <option value="Personal">Personal</option>
+      <option value="Work">Work</option>
+      <option value="Study">Study</option>
+      <option value="Shopping">Shopping</option>
+    </select>
+
+    <h2 class="list-heading">My Tasks</h2>
+
+    <div id="task-container" class="task-list"></div>
+  </section>
+
+  <!-- ================= SCREEN 2: ADD NEW TASK ================= -->
+  <section id="add-screen" class="screen hidden">
+    <h1 class="add-title">Add New Task</h1>
+    <p class="subtitle">Enter the details of your new task.</p>
+
+    <label for="title-input" class="field-label">Task Title</label>
+    <input
+      type="text"
+      id="title-input"
+      class="input"
+      placeholder="Enter task title"
+    />
+    <div id="title-error" class="error-text hidden">Task title is required</div>
+
+    <label for="desc-input" class="field-label">Task Description</label>
+    <textarea
+      id="desc-input"
+      class="textarea"
+      placeholder="Enter task description"
+    ></textarea>
+    <div id="desc-error" class="error-text hidden">Task description is required</div>
+
+    <label for="category-select" class="field-label">Select Category</label>
+    <select id="category-select" class="select">
+      <option value="Personal">Personal</option>
+      <option value="Work">Work</option>
+      <option value="Study">Study</option>
+      <option value="Shopping">Shopping</option>
+    </select>
+
+    <button type="button" id="save-btn" class="btn btn-save">Save Task</button>
+    <button type="button" id="cancel-btn" class="btn btn-cancel">Cancel</button>
+  </section>
+
+  <!-- ================= TOAST ================= -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const taskList = [];
+    let selectedCategory = 'All';
+    let toastTimer;
+
+    const homeScreen = document.getElementById('home-screen');
+    const addScreen = document.getElementById('add-screen');
+
+    const summaryText = document.getElementById('summary-text');
+    const filterSelect = document.getElementById('filter-select');
+    const taskContainer = document.getElementById('task-container');
+
+    const titleInput = document.getElementById('title-input');
+    const descInput = document.getElementById('desc-input');
+    const categorySelect = document.getElementById('category-select');
+    const titleError = document.getElementById('title-error');
+    const descError = document.getElementById('desc-error');
+    const toast = document.getElementById('toast');
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function displayTasks() {
+      taskContainer.innerHTML = '';
+      let found = false;
+
+      taskList.forEach((task, index) => {
+        if (selectedCategory !== 'All' && task.category !== selectedCategory) {
+          return;
+        }
+
+        found = true;
+
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const heading = document.createElement('div');
+        heading.className = 'card-title';
+        heading.textContent = task.title;
+
+        const subtitle = document.createElement('div');
+        subtitle.className = 'card-desc';
+        subtitle.textContent = `${task.description}\nCategory: ${task.category}`;
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn btn-delete';
+        deleteBtn.textContent = 'Delete Task';
+        deleteBtn.addEventListener('click', () => {
+          taskList.splice(index, 1);
+          showToast('Task deleted successfully');
+          showHomeScreen();
+        });
+
+        card.append(heading, subtitle, deleteBtn);
+        taskContainer.appendChild(card);
+      });
+
+      if (!found) {
+        const emptyMessage = document.createElement('div');
+        emptyMessage.className = 'empty-message';
+        emptyMessage.textContent = 'No tasks found. Add a new task!';
+        taskContainer.appendChild(emptyMessage);
+      }
+    }
+
+    function showHomeScreen() {
+      addScreen.classList.add('hidden');
+      homeScreen.classList.remove('hidden');
+
+      summaryText.textContent = `Total Tasks: ${taskList.length}`;
+      filterSelect.value = selectedCategory;
+      displayTasks();
+    }
+
+    function showAddTaskScreen() {
+      homeScreen.classList.add('hidden');
+      addScreen.classList.remove('hidden');
+
+      titleInput.value = '';
+      descInput.value = '';
+      categorySelect.value = 'Personal';
+      titleError.classList.add('hidden');
+      descError.classList.add('hidden');
+      titleInput.focus();
+    }
+
+    document.getElementById('add-task-btn').addEventListener('click', showAddTaskScreen);
+
+    filterSelect.addEventListener('change', () => {
+      selectedCategory = filterSelect.value;
+      displayTasks();
+    });
+
+    document.getElementById('save-btn').addEventListener('click', () => {
+      const title = titleInput.value.trim();
+      const description = descInput.value.trim();
+      const category = categorySelect.value;
+
+      titleError.classList.add('hidden');
+      descError.classList.add('hidden');
+
+      if (!title) {
+        titleError.classList.remove('hidden');
+        titleInput.focus();
+        return;
+      }
+
+      if (!description) {
+        descError.classList.remove('hidden');
+        descInput.focus();
+        return;
+      }
+
+      taskList.push({ title, description, category });
+      showToast('Task added successfully!');
+      selectedCategory = 'All';
+      showHomeScreen();
+    });
+
+    document.getElementById('cancel-btn').addEventListener('click', showHomeScreen);
+
+    showHomeScreen();
+  </script>
+</body>
+</html>
+```
